@@ -113,6 +113,12 @@ func (b *Builder) BuildCascade(layerID string) error {
 func (b *Builder) buildLayer(layer *Layer) error {
 	fmt.Printf("Building layer %s...\n", layer.ID)
 
+	// Invalidate the previous build hash first, so that a failed or interrupted
+	// build isn't reported as up to date.
+	if err := os.Remove(layer.BuildHashPath()); err != nil && !os.IsNotExist(err) {
+		return fmt.Errorf("failed to remove old build hash: %w", err)
+	}
+
 	// Create work directory
 	workDir := filepath.Join(b.workDir, layer.ID)
 
