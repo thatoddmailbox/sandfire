@@ -550,7 +550,7 @@ func (b *Builder) createExt4Image(layer *Layer, sourceDir string) error {
 
 	// Create sparse image
 	cmd := exec.Command("dd", "if=/dev/zero", "of="+rootfsPath,
-		"bs=1M", "count=0", fmt.Sprintf("seek=%d", layer.RootfsSizeMB))
+		"bs=1M", "count=0", fmt.Sprintf("seek=%d", b.graph.GetEffectiveRootfsSizeMB(layer.ID)))
 	if err := cmd.Run(); err != nil {
 		return fmt.Errorf("failed to create sparse image: %w", err)
 	}
