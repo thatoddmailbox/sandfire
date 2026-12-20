@@ -8,6 +8,8 @@ set -e
 #
 # You can get a Claude Code OAuth token by running `claude setup-token` and following the instructions.
 
+SANDFIRE_HOME="/home/sandfire"
+
 # Configure NOPASSWD sudo for sudo group
 echo '%sudo ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/sudo-nopasswd
 chmod 440 /etc/sudoers.d/sudo-nopasswd
@@ -49,7 +51,6 @@ version=$(curl -fsSL "$GCS_BUCKET/latest")
 # Install for sandfire user using official layout:
 # - Binary at ~/.local/share/claude/versions/{version}
 # - Symlink at ~/.local/bin/claude -> binary (we use claude-bin for wrapper)
-SANDFIRE_HOME="/home/sandfire"
 CLAUDE_VERSIONS_DIR="${SANDFIRE_HOME}/.local/share/claude/versions"
 CLAUDE_BIN_DIR="${SANDFIRE_HOME}/.local/bin"
 
