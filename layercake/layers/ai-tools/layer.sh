@@ -220,6 +220,20 @@ mkdir -p "$OPENCODE_CONFIG_DIR"
 echo '{"$schema": "https://opencode.ai/config.json", "permission": "allow"}' | jq . > "$OPENCODE_CONFIG_DIR/opencode.json"
 chown -R sandfire:sandfire "$OPENCODE_CONFIG_DIR"
 
+# Install Pi coding agent
+# The installer prompts via /dev/tty, so use setsid to detach it from the
+# terminal, which makes it continue with the default action (install).
+# TERM=dumb disables the logo/progress animations.
+curl -fsSL -o /tmp/pi-install.sh https://pi.dev/install.sh
+runuser -u sandfire -- env HOME="$SANDFIRE_HOME" TERM=dumb \
+    PATH="${CLAUDE_BIN_DIR}:${PATH}" \
+    setsid -w sh /tmp/pi-install.sh
+rm -rf /tmp/pi-install.sh "${SANDFIRE_HOME}/.npm"
+
+# Create base Pi settings (trust project resources without prompting, since the VM is isolated)
+echo '{"defaultProjectTrust": "always"}' | jq . > "${SANDFIRE_HOME}/.pi/agent/settings.json"
+chown sandfire:sandfire "${SANDFIRE_HOME}/.pi/agent/settings.json"
+
 # Create workspace directory
 mkdir -p /home/sandfire/workspace
 chown sandfire:sandfire /home/sandfire/workspace
